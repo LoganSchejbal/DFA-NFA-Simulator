@@ -1,6 +1,6 @@
 
 import java.util.ArrayList;
-import java.util.Comparator;
+import java.util.Arrays;
 
 /**
  * Represents an NFA and provides conversion to GNFA and regular-expression
@@ -104,5 +104,51 @@ public class Graph {
      */
     public String getName() {
         return name;
+    }
+
+    /**
+     *
+     */
+    public void runDFA(String string) {
+        ArrayList<String> queue = new ArrayList<>(Arrays.asList(string.split("")));
+        ArrayList<State> path = new ArrayList<>();
+        ArrayList<Transition> transitionPath = new ArrayList<>();
+        path.add(startState);
+
+        while (!queue.isEmpty()) {
+            boolean transFound = false;
+            for (Transition transition : path.get(path.size() - 1).getOutgoingTransitions()) {
+                if (transition.getCharacter().equals(queue.get(0))) {
+                    path.add(transition.getTerminus());
+                    transitionPath.add(transition);
+                    queue.remove(0);
+                    transFound = true;
+                    break;
+                }
+            }
+
+            if (!transFound) {
+                System.out.println("No path exists. Machine rejects string.\n");
+                return;
+            }
+        }
+
+        if (path.getLast() instanceof AcceptState) {
+            System.out.println("\nA path exists to an accept state!");
+            for (int i = 0; i < path.size(); ++i) {
+                System.out.print(path.get(i).getLabel());
+                if (i != path.size() - 1) {
+                    System.out.print("-" + transitionPath.get(i).getCharacter() + "->");
+                }
+            }
+            System.out.println("\nMachine accepts\n");
+            return;
+        }
+        System.out.println("No path ends at Accept State. Machine rejects string.\n");
+
+    }
+
+    public void runNFA(String string) {
+
     }
 }

@@ -89,7 +89,7 @@ public class App {
                     String nfaString = input.next();
 
                     //Run string on NFA
-                    graphList.get(idx).runDFA(nfaString);
+                    graphList.get(idx).runNFA(nfaString);
                     break;
 
                 //Graph print

@@ -120,48 +120,6 @@ public class State {
         outgoingTransitions.add(transition);
     }
 
-    /**
-     * Adds a transition and merges it with an existing transition between the
-     * same pair of states when necessary.
-     *
-     * @param transition the transition to add
-     */
-    public void addTransition(Transition transition) {
-        State terminus = transition.getTerminus();
-        Transition outgoingMatch = null;
-        Transition incomingMatch = null;
-
-        for (Transition existing : outgoingTransitions) {
-            if (existing.getTerminus() == terminus) {
-                outgoingMatch = existing;
-                break;
-            }
-        }
-        for (Transition existing : terminus.getIncomingTransitions()) {
-            if (existing.getOrigin() == this) {
-                incomingMatch = existing;
-                break;
-            }
-        }
-
-        if (outgoingMatch == null && incomingMatch == null) {
-            outgoingTransitions.add(transition);
-            terminus.addIncomingTransition(transition);
-        } else {
-            if (outgoingMatch != null) {
-                outgoingMatch.union(transition.getCharacter());
-            }
-            if (incomingMatch != null && incomingMatch != outgoingMatch) {
-                incomingMatch.union(transition.getCharacter());
-            }
-            if (outgoingMatch == null) {
-                outgoingTransitions.add(incomingMatch);
-            } else if (incomingMatch == null) {
-                terminus.addIncomingTransition(outgoingMatch);
-            }
-        }
-    }
-
     @Override
     public String toString() {
         String graph = "";
