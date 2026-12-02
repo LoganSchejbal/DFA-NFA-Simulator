@@ -6,11 +6,13 @@ import java.util.Arrays;
  * Represents an NFA and provides conversion to GNFA and regular-expression
  * form.
  */
-public class Graph {
+public class Graph implements AutoCloseable {
 
     private String name;
     private State startState;
     private ArrayList<State> states;
+    private final ThreadManager threadManager
+            = new ThreadManager(ThreadManager.DEFAULT_MAX_THREADS);
 
     /**
      * Builds a graph from the project's comma-separated NFA format.
@@ -149,6 +151,28 @@ public class Graph {
     }
 
     public void runNFA(String string) {
+        ArrayList<State> path = new ArrayList<>();
+        path.add(startState);
+        NfaSimulator.pathFound = false;
+        NfaSimulator mainBranch = new NfaSimulator(
+                new ArrayList<>(Arrays.asList(string.split(""))),
+                new ArrayList<>(Arrays.asList(string.split(""))),
+                path,
+                new ArrayList<>(),
+                threadManager
+        );
+        threadManager.submit(mainBranch);
+        threadManager.awaitAll();
 
+        if (NfaSimulator.pathFound) {
+            System.out.println("At least one path to an accept state was found. Machine accepts string.\n");
+        } else {
+            System.out.println("No path to an accept state was found. Machine rejects string.\n");
+        }
+    }
+
+    @Override
+    public void close() {
+        threadManager.close();
     }
 }

@@ -105,6 +105,9 @@ public class App {
                 //Exit
                 case 5:
                     System.out.println("Goodbye");
+                    for (Graph graph : graphList) {
+                        graph.close();
+                    }
                     input.close();
                     System.exit(1);
 
