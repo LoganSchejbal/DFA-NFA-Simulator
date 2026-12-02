@@ -109,17 +109,24 @@ public class Graph implements AutoCloseable {
     }
 
     /**
+     * Runs a string on the graph simulating a DFA
      *
+     * @param string a String that will be tested on the graph
      */
     public void runDFA(String string) {
+
+        //Variable setup
         ArrayList<String> originalString = new ArrayList<>(Arrays.asList(string.split("")));
         ArrayList<String> queue = new ArrayList<>(Arrays.asList(string.split("")));
         ArrayList<State> path = new ArrayList<>();
         ArrayList<Transition> transitionPath = new ArrayList<>();
         path.add(startState);
 
+        //Loop that goes through each character individually
         while (!queue.isEmpty()) {
-            boolean transFound = false;
+            boolean transFound = false; //Flag signifying a path was found
+
+            //Checks for an eligible transition to the next state
             for (Transition transition : path.get(path.size() - 1).getOutgoingTransitions()) {
                 if (transition.getCharacter().equals(queue.get(0))) {
                     path.add(transition.getTerminus());
@@ -130,12 +137,14 @@ public class Graph implements AutoCloseable {
                 }
             }
 
+            //Kicks out of loop if there is nowhere else to go
             if (!transFound) {
                 System.out.println("No path exists. Machine rejects string.\n");
                 return;
             }
         }
 
+        //Prints out the path
         if (path.getLast() instanceof AcceptState) {
             System.out.println("\nA path exists to an accept state!");
             for (int i = 0; i < path.size(); ++i) {
@@ -155,7 +164,14 @@ public class Graph implements AutoCloseable {
 
     }
 
+    /**
+     * Runs the string on the graph simulating an NFA Utilizes threads (Limit
+     * can be set in App)
+     *
+     * @param string what the NFA is accepting/rejecting
+     */
     public void runNFA(String string) {
+        //Variable setup
         ArrayList<State> path = new ArrayList<>();
         path.add(startState);
         NfaSimulator.pathFound = false;
@@ -166,9 +182,12 @@ public class Graph implements AutoCloseable {
                 new ArrayList<>(),
                 threadManager
         );
+
+        //Split into a new thread to begin checking branches
         threadManager.submit(mainBranch);
         threadManager.awaitAll();
 
+        //When all finish, print accept/reject
         if (NfaSimulator.pathFound) {
             System.out.println("At least one path to an accept state was found. Machine accepts string.\n");
         } else {
@@ -176,6 +195,11 @@ public class Graph implements AutoCloseable {
         }
     }
 
+    /**
+     * Closes the threads at exit
+     *
+     * @see java.lang.AutoCloseable#close()
+     */
     @Override
     public void close() {
         threadManager.close();
