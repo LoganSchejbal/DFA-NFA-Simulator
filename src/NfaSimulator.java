@@ -101,9 +101,9 @@ public class NfaSimulator implements Runnable {
             if (queue.isEmpty() && path.getLast() instanceof AcceptState) {
                 System.out.println("Path ends at an accept state. Branch ID: " + Thread.currentThread().getName());
                 for (int i = 0; i < path.size(); ++i) {
-                    System.out.print(path.get(i).getLabel());
+                    System.out.print(Colors.COLOR_GREEN + path.get(i).getLabel() + Colors.COLOR_RESET);
                     if (i != path.size() - 1) {
-                        System.out.print("-" + transitionPath.get(i).getCharacter() + "-> (");
+                        System.out.print("-" + Colors.COLOR_GREEN + transitionPath.get(i).getCharacter() + Colors.COLOR_RESET + "-> (");
                         for (int j = i + 1; j < originalString.size(); ++j) {
                             System.out.print(originalString.get(j));
                         }
@@ -118,9 +118,9 @@ public class NfaSimulator implements Runnable {
             } else if (queue.isEmpty() && !(path.getLast() instanceof AcceptState)) {
                 System.out.println("Path does not end at an accept State. Branch ID: " + Thread.currentThread().getName());
                 for (int i = 0; i < path.size(); ++i) {
-                    System.out.print(path.get(i).getLabel());
+                    System.out.print(Colors.COLOR_GREEN + path.get(i).getLabel() + Colors.COLOR_RESET);
                     if (i != path.size() - 1) {
-                        System.out.print("-" + transitionPath.get(i).getCharacter() + "-> (");
+                        System.out.print("-" + Colors.COLOR_GREEN + transitionPath.get(i).getCharacter() + Colors.COLOR_RESET + "-> (");
                         for (int j = i + 1; j < originalString.size(); ++j) {
                             System.out.print(originalString.get(j));
                         }
@@ -133,9 +133,9 @@ public class NfaSimulator implements Runnable {
             else {
                 System.out.println("No path exists. Branch ID: " + Thread.currentThread().getName());
                 for (int i = 0; i < path.size(); ++i) {
-                    System.out.print(path.get(i).getLabel());
+                    System.out.print(Colors.COLOR_GREEN + path.get(i).getLabel() + Colors.COLOR_RESET);
                     if (i != path.size() - 1) {
-                        System.out.print("-" + transitionPath.get(i).getCharacter() + "-> (");
+                        System.out.print("-" + Colors.COLOR_GREEN + transitionPath.get(i).getCharacter() + Colors.COLOR_RESET + "-> (");
                         for (int j = i + 1; j < originalString.size(); ++j) {
                             System.out.print(originalString.get(j));
                         }

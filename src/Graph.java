@@ -139,7 +139,7 @@ public class Graph implements AutoCloseable {
 
             //Kicks out of loop if there is nowhere else to go
             if (!transFound) {
-                System.out.println("No path exists. Machine rejects string.\n");
+                System.out.println(Colors.COLOR_RED + "No path exists. Machine rejects string.\n" + Colors.COLOR_RESET);
                 return;
             }
         }
@@ -148,19 +148,19 @@ public class Graph implements AutoCloseable {
         if (path.getLast() instanceof AcceptState) {
             System.out.println("\nA path exists to an accept state!");
             for (int i = 0; i < path.size(); ++i) {
-                System.out.print("\n" + path.get(i).getLabel());
+                System.out.print("\n" + Colors.COLOR_GREEN + path.get(i).getLabel() + Colors.COLOR_RESET);
                 if (i != path.size() - 1) {
-                    System.out.print("-" + transitionPath.get(i).getCharacter() + "-> (");
+                    System.out.print("-" + Colors.COLOR_GREEN + transitionPath.get(i).getCharacter() + Colors.COLOR_RESET + "-> (");
                     for (int j = i + 1; j < originalString.size(); ++j) {
                         System.out.print(originalString.get(j));
                     }
                     System.out.print(")");
                 }
             }
-            System.out.println("\nMachine accepts\n");
+            System.out.println(Colors.COLOR_GREEN + "\nMachine accepts\n" + Colors.COLOR_RESET);
             return;
         }
-        System.out.println("No path ends at Accept State. Machine rejects string.\n");
+        System.out.println(Colors.COLOR_RED + "No path ends at Accept State. Machine rejects string.\n" + Colors.COLOR_RED);
 
     }
 
@@ -189,9 +189,9 @@ public class Graph implements AutoCloseable {
 
         //When all finish, print accept/reject
         if (NfaSimulator.pathFound) {
-            System.out.println("At least one path to an accept state was found. Machine accepts string.\n");
+            System.out.println(Colors.COLOR_GREEN + "At least one path to an accept state was found. Machine accepts string.\n" + Colors.COLOR_RESET);
         } else {
-            System.out.println("No path to an accept state was found. Machine rejects string.\n");
+            System.out.println(Colors.COLOR_RED + "No path to an accept state was found. Machine rejects string.\n" + Colors.COLOR_RESET);
         }
     }
 
