@@ -112,6 +112,7 @@ public class Graph implements AutoCloseable {
      *
      */
     public void runDFA(String string) {
+        ArrayList<String> originalString = new ArrayList<>(Arrays.asList(string.split("")));
         ArrayList<String> queue = new ArrayList<>(Arrays.asList(string.split("")));
         ArrayList<State> path = new ArrayList<>();
         ArrayList<Transition> transitionPath = new ArrayList<>();
@@ -138,9 +139,13 @@ public class Graph implements AutoCloseable {
         if (path.getLast() instanceof AcceptState) {
             System.out.println("\nA path exists to an accept state!");
             for (int i = 0; i < path.size(); ++i) {
-                System.out.print(path.get(i).getLabel());
+                System.out.print("\n" + path.get(i).getLabel());
                 if (i != path.size() - 1) {
-                    System.out.print("-" + transitionPath.get(i).getCharacter() + "->");
+                    System.out.print("-" + transitionPath.get(i).getCharacter() + "-> (");
+                    for (int j = i + 1; j < originalString.size(); ++j) {
+                        System.out.print(originalString.get(j));
+                    }
+                    System.out.print(")");
                 }
             }
             System.out.println("\nMachine accepts\n");
