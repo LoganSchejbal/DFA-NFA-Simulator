@@ -2,6 +2,10 @@
 import java.util.ArrayList;
 import java.util.concurrent.locks.ReentrantLock;
 
+/**
+ * Scans through an NFA graph object using threads to accept/reject a string
+ * NfaSimulator
+ */
 public class NfaSimulator implements Runnable {
 
     private ArrayList<String> originalString;
@@ -12,6 +16,16 @@ public class NfaSimulator implements Runnable {
     private static ReentrantLock printLock = new ReentrantLock(true);
     public static boolean pathFound;
 
+    /**
+     * initializes object
+     *
+     * @param orignalString arraylist holding the full string
+     * @param queue arraylist holding the remaining characters in the string
+     * @param path arraylist holding the previous states leading to this branch
+     * @param transitionPath arraylist holding all the previous transitions
+     * leading to this branch
+     * @param threadManager ThreadManager that controls all the threads
+     */
     public NfaSimulator(
             ArrayList<String> orignalString,
             ArrayList<String> queue,
@@ -26,10 +40,16 @@ public class NfaSimulator implements Runnable {
         this.threadManager = threadManager;
     }
 
+    /**
+     * Thread runnable Searches for a new path and splits into 2 threads
+     * whenever 2+ possible paths exist
+     */
     @Override
     public void run() {
+        //Runs through each remaining character in the string
         while (!queue.isEmpty()) {
 
+            //Searches for all transitions possible to go to
             ArrayList<Transition> eligibleTransitions = new ArrayList<>();
             for (Transition transition : path.getLast().getOutgoingTransitions()) {
                 if (transition.getCharacter().equals(queue.get(0))) {
@@ -37,9 +57,11 @@ public class NfaSimulator implements Runnable {
                 }
             }
 
+            //Begins preparing for the next step or transition in the graph
             if (!eligibleTransitions.isEmpty()) {
                 queue.remove(0);
 
+                //Splits task into new thread if more than one path exists
                 for (int i = 1; i < eligibleTransitions.size(); ++i) {
                     ArrayList<State> branchPath = new ArrayList<>(path);
                     branchPath.add(eligibleTransitions.get(i).getTerminus());
@@ -57,6 +79,7 @@ public class NfaSimulator implements Runnable {
                     threadManager.submit(branch);
                 }
 
+                //Prepares this thread to continue with the first path found
                 path.add(eligibleTransitions.get(0).getTerminus());
                 transitionPath.add(eligibleTransitions.get(0));
             } else {
@@ -68,9 +91,13 @@ public class NfaSimulator implements Runnable {
         print();
     }
 
+    /**
+     * Produces a timeline of path transitions and prints to console
+     */
     private void print() {
-        printLock.lock();
+        printLock.lock(); //Ensures only one thread prints at a time to avoid multiple threads overlapping
         try {
+            //Accept print
             if (queue.isEmpty() && path.getLast() instanceof AcceptState) {
                 System.out.println("Path ends at an accept state. Branch ID: " + Thread.currentThread().getName());
                 for (int i = 0; i < path.size(); ++i) {
@@ -87,6 +114,7 @@ public class NfaSimulator implements Runnable {
                 }
 
                 pathFound = true;
+                //Queue is empty but reject
             } else if (queue.isEmpty() && !(path.getLast() instanceof AcceptState)) {
                 System.out.println("Path does not end at an accept State. Branch ID: " + Thread.currentThread().getName());
                 for (int i = 0; i < path.size(); ++i) {
@@ -101,7 +129,8 @@ public class NfaSimulator implements Runnable {
                         System.out.println();
                     }
                 }
-            } else {
+            } //Reject 
+            else {
                 System.out.println("No path exists. Branch ID: " + Thread.currentThread().getName());
                 for (int i = 0; i < path.size(); ++i) {
                     System.out.print(path.get(i).getLabel());
