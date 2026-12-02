@@ -1,6 +1,9 @@
 
 import java.util.concurrent.*;
 
+/**
+ * Manages the usage of threads ThreadManager
+ */
 public class ThreadManager implements AutoCloseable {
 
     public static final int DEFAULT_MAX_THREADS = 10;
@@ -10,6 +13,11 @@ public class ThreadManager implements AutoCloseable {
     private int activeTasks;
     private boolean closed;
 
+    /**
+     * Initialize object
+     *
+     * @param maxThreads
+     */
     public ThreadManager(int maxThreads) {
         if (maxThreads < 1) {
             throw new IllegalArgumentException("maxThreads must be positive");
@@ -17,6 +25,11 @@ public class ThreadManager implements AutoCloseable {
         pool = Executors.newFixedThreadPool(maxThreads);
     }
 
+    /**
+     * Splits the task into a new thread from the pool
+     *
+     * @param task
+     */
     public void submit(Runnable task) {
         synchronized (taskLock) {
             if (closed) {
@@ -39,6 +52,9 @@ public class ThreadManager implements AutoCloseable {
         }
     }
 
+    /**
+     * Waits for all tasks to end Basically .join()
+     */
     public void awaitAll() {
         synchronized (taskLock) {
             while (activeTasks > 0) {
@@ -47,6 +63,9 @@ public class ThreadManager implements AutoCloseable {
         }
     }
 
+    /**
+     * Signals when a task is completed
+     */
     private void taskFinished() {
         synchronized (taskLock) {
             --activeTasks;
@@ -56,6 +75,9 @@ public class ThreadManager implements AutoCloseable {
         }
     }
 
+    /**
+     * waits for a task
+     */
     private void waitForTasks() {
         try {
             taskLock.wait();
@@ -65,6 +87,11 @@ public class ThreadManager implements AutoCloseable {
         }
     }
 
+    /**
+     * (non-Javadoc) Closes pool when program shuts down
+     *
+     * @see java.lang.AutoCloseable#close()
+     */
     @Override
     public void close() {
         synchronized (taskLock) {
